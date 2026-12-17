@@ -1,0 +1,42 @@
+{
+  "verifiedAt": "2026-12-17T05:54:16.144Z",
+  "network": "Base Mainnet Fork (Hardhat)",
+  "chainId": 8453,
+  "forkBlockNumber": 71482129,
+  "poidhV3": "0x5555Fa783936C260f77385b4E153B9725feF1719",
+  "poidhNft": "0x27E117Cc9A8DA363442e7Bd0618939E3EEEACF6A",
+  "draftCid": "bafkreibk5inddzrd6obxrrc4jlih3icpdsoperai7w3a2upak72fhjkgkm",
+  "draftTitle": "Visualize the global Base economy",
+  "draftAmountEth": "0.004",
+  "smartWalletAddress": "0x809DAc986FC47b36C6EcBda6d573b9872F5Bcdc6",
+  "smartWalletByteLength": 1535,
+  "operatorAddress": "0x8A2a81d995C6A75b158DfE940a8c6DCFedeb38F1",
+  "directCallRevertSelector": "0x4b087ad8",
+  "directCallRevertName": "ContractsCannotCreateBounties()",
+  "soloLifecycle": {
+    "bountyId": 623,
+    "claimId": 5439,
+    "fundTxHash": "0x75c0be9eb000d891468806add34fbdeaf57e449613d9e6d30edbd05d5842f483",
+    "createTxHash": "0xbce516d35ec3d9251bab0ad4c79dd2101f12617f4f4563aee6ec9d8b4f6584b5",
+    "claimTxHash": "0x2479afd3ec813c5c70a764ce8d4950801b78364386b95ca7159a6fa375812461",
+    "acceptTxHash": "0x650faac7f8a8957093d785fe58372304d409c9729e5fe4ba095845f9b22a3aa5",
+    "nftTransferTxHash": "0x3aaa2619ce4c97bd445aade162b536b857bf8ce8420e3dbdc10de7c8986142f5",
+    "sweepTxHash": "0xdfc9d7c12e3ddaf2f43f1cdeea41a27b9e21f2be71be8e1f71cd3d862e27f4d7",
+    "sweptEth": "0.002944922722940078",
+    "claimantPayoutEth": "0.0039",
+    "finalNftOwner": "0x809DAc986FC47b36C6EcBda6d573b9872F5Bcdc6"
+  },
+  "openLifecycle": {
+    "bountyId": 624,
+    "claimId": 5440,
+    "createTxHash": "0xca599933890921fd2e7403ef27df6b228e429c0b5713953b7ce83a76f30ffe5f",
+    "submitVoteTxHash": "0xfb1f30ef3b45b01eeacbb2dcf7b2fbc0bfe4ffda9eaa2e05754b749cdd9047e7",
+    "resolveVoteTxHash": "0xd8e7e9212f0b7a0ee30b865c0128660a4aeeec38ccf0fc2bc3c3fcb2a4807200",
+    "nftTransferTxHash": "0xf3d55b5722606e4581eb78b24c9e8fd1adc49004e74efd26b4ea479201334afd",
+    "sweepTxHash": "0xead3cf79c2d068670add15349bbc02c0d7786b120c7aac3bd25c451b8e053362",
+    "sweptEth": "0.002660792072520562",
+    "finalNftOwner": "0x809DAc986FC47b36C6EcBda6d573b9872F5Bcdc6"
+  },
+  "finalSmartWalletNftBalance": 2,
+  "status": "PASS"
+}

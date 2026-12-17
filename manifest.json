@@ -1,0 +1,5 @@
+{
+  "name": "poidh for Smart Wallets",
+  "description": "Zero-backend, non-custodial smart wallet frontend for poidh v3. Paste a poidh draft URL, fund & manage bounties from Safe, and receive the winning PoidhClaimNFT directly in your Safe.",
+  "iconPath": "icon.svg"
+}

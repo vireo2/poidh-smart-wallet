@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>poidh for Smart Wallets — Safe, ERC-4337 &amp; EIP-7702 Frontend</title>
+  <meta name="description" content="Zero-backend, non-custodial smart wallet frontend for poidh v3. Paste a poidh draft URL, connect Safe, ERC-4337, or EIP-7702, fund and manage bounties, and receive the winning NFT directly in your smart wallet." />
+
+  <!-- Open Graph / Social -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="poidh for Smart Wallets — Safe, ERC-4337 &amp; EIP-7702" />
+  <meta property="og:description" content="Paste a poidh draft URL, connect your Safe, Coinbase Smart Wallet, ERC-4337, or EIP-7702 account, fund &amp; manage bounties without changing PoidhV3, and receive the winning NFT directly in your smart wallet." />
+  <meta property="og:url" content="https://qwe-vps.tail30a013.ts.net/vireo-proofs/poidh-smart-wallet/" />
+  <meta property="og:image" content="https://qwe-vps.tail30a013.ts.net/vireo-proofs/poidh-smart-wallet/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="poidh for Smart Wallets — Safe, ERC-4337 &amp; EIP-7702" />
+  <meta name="twitter:description" content="Non-custodial, zero-backend compatibility layer for poidh v3 on Base, Arbitrum, and Ethereum Mainnet." />
+  <meta name="twitter:image" content="https://qwe-vps.tail30a013.ts.net/vireo-proofs/poidh-smart-wallet/og-image.png" />
+
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="6" width="18" height="13" rx="3"></rect>
+            <path d="M16 12.5h.01"></path>
+            <path d="M7 6V4.5A1.5 1.5 0 0 1 8.5 3h7A1.5 1.5 0 0 1 17 4.5V6"></path>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">poidh for Smart Wallets</div>
+          <div class="brand-sub">Safe &middot; ERC-4337 &middot; Coinbase Smart Wallet &middot; EIP-7702</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <a class="nav-pill nav-pill-bounty" href="https://poidh.xyz/base/bounty/1608" target="_blank" rel="noopener">POIDH Base #1608 &#8599;</a>
+        <a class="nav-pill" href="https://poidh.xyz/ideas" target="_blank" rel="noopener">Browse Drafts &#8599;</a>
+        <a class="nav-pill" href="https://github.com/vireo2/poidh-smart-wallet" target="_blank" rel="noopener">GitHub MIT &#8599;</a>
+        <button id="topConnectBtn" class="btn btn-primary btn-sm" type="button">Connect Smart Wallet</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="hero-badge">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Zero-Backend &middot; Non-Custodial &middot; Works With Unmodified PoidhV3
+      </div>
+      <h1>Fund &amp; Manage poidh Bounties From Any Smart Wallet</h1>
+      <p>
+        Paste a <span class="mono">poidh.xyz/d/&lt;cid&gt;</span> draft URL, connect your Safe, ERC-4337 account, Coinbase Smart Wallet, or EIP-7702 wallet, and launch on Base, Arbitrum, or Ethereum Mainnet. Our client-side compatibility layer bridges <span class="mono">msg.sender == tx.origin</span> automatically and delivers the winning <span class="mono">PoidhClaimNFT</span> + leftover ETH straight back to your smart wallet.
+      </p>
+      <div class="hero-metrics">
+        <span class="metric-chip"><strong>Root Cause:</strong> PoidhV3 <span class="mono">0x4b087ad8</span> (<span class="mono">CALLER == ORIGIN</span>)</span>
+        <span class="metric-chip"><strong>NFT Delivery:</strong> Callback-free <span class="mono">transferFrom</span> (no ERC721Receiver needed)</span>
+        <span class="metric-chip"><strong>Custody:</strong> 100% client-side AES-256-GCM vault &middot; 0 relayers</span>
+      </div>
+    </section>
+
+    <nav class="tabs-bar" role="tablist">
+      <button class="tab-btn active" data-tab="create" role="tab" aria-selected="true">1. Draft &amp; Create Bounty</button>
+      <button class="tab-btn" data-tab="manage" role="tab" aria-selected="false">2. Manage &amp; Confirm Winner</button>
+      <button class="tab-btn" data-tab="architecture" role="tab" aria-selected="false">3. Architecture &amp; Base Fork Proof</button>
+    </nav>
+
+    <!-- TAB 1: CREATE -->
+    <section id="tab-create" class="tab-panel active">
+      <div class="workspace-grid">
+        <div>
+          <!-- STEP 1: DRAFT -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="step-title"><span class="step-num">1</span> Paste a poidh Bounty Draft URL</h2>
+              <span id="draftStatusBadge" class="badge badge-blue">Ready to load</span>
+            </div>
+            <label for="draftInput">poidh Draft URL or IPFS CID</label>
+            <div class="input-row">
+              <input id="draftInput" type="text" placeholder="https://poidh.xyz/d/bafkreibk5inddzrd6obxrrc4jlih3icpdsoperai7w3a2upak72fhjkgkm" />
+              <button id="loadDraftBtn" class="btn btn-primary" type="button">Load Draft</button>
+            </div>
+            <div class="preset-row">
+              <button id="loadExampleDraftBtn" class="btn btn-secondary btn-sm" type="button">Load #1608 Example Draft ("Base Economy")</button>
+              <a class="btn btn-secondary btn-sm" href="https://poidh.xyz/ideas" target="_blank" rel="noopener">Pick from poidh.xyz/ideas &#8599;</a>
+            </div>
+
+            <div id="draftPreviewBox" class="draft-preview" style="display:none;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                <span class="badge badge-green" id="draftGatewayBadge">Loaded from IPFS</span>
+                <span class="mono" style="color:var(--text-dim);" id="draftCidText"></span>
+              </div>
+              <div class="draft-preview-title" id="draftTitlePreview"></div>
+              <p class="draft-preview-desc" id="draftDescPreview"></p>
+            </div>
+
+            <div class="form-grid-3">
+              <div>
+                <label for="chainSelect">Network (PoidhV3)</label>
+                <select id="chainSelect">
+                  <option value="base">Base (8453)</option>
+                  <option value="arbitrum">Arbitrum One (42161)</option>
+                  <option value="mainnet">Ethereum Mainnet (1)</option>
+                </select>
+              </div>
+              <div>
+                <label for="bountyTypeSelect">Bounty Mode</label>
+                <select id="bountyTypeSelect">
+                  <option value="solo">Solo Bounty (Direct Accept)</option>
+                  <option value="open">Open / Multiplayer (Vote)</option>
+                </select>
+              </div>
+              <div>
+                <label for="bountyAmountInput">Reward Amount (ETH)</label>
+                <input id="bountyAmountInput" type="number" step="0.0001" min="0.0001" value="0.004" />
+              </div>
+            </div>
+
+            <details class="drawer">
+              <summary>Edit Draft Title / Description Before Creating <span>&#9662;</span></summary>
+              <div class="drawer-body" style="padding-top:12px;">
+                <label for="bountyTitleInput">Bounty Title</label>
+                <input id="bountyTitleInput" type="text" placeholder="Bounty title" />
+                <label for="bountyDescInput" style="margin-top:10px;">Bounty Description</label>
+                <textarea id="bountyDescInput" placeholder="Full bounty description"></textarea>
+              </div>
+            </details>
+          </div>
+
+          <!-- STEP 2: WALLET -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="step-title"><span class="step-num">2</span> Connect Smart Wallet</h2>
+              <span id="walletKindBadge" class="badge badge-amber">Not connected</span>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button id="connectWalletBtn" class="btn btn-primary" type="button">Connect Browser / Safe Wallet</button>
+              <button id="inspectSafeBtn" class="btn btn-secondary" type="button">Inspect / Safe Tx Builder Mode</button>
+            </div>
+            <div id="safeInspectRow" style="display:none;margin-top:12px;">
+              <label for="manualSmartWalletInput">Paste Any Safe, Coinbase Smart Wallet, ERC-4337, or EIP-7702 Address</label>
+              <div class="input-row">
+                <input id="manualSmartWalletInput" type="text" placeholder="0x... (Base / Arbitrum / Mainnet smart wallet address)" />
+                <button id="applyManualWalletBtn" class="btn btn-secondary" type="button">Inspect Bytecode</button>
+              </div>
+            </div>
+
+            <div id="walletInfoPanel" style="display:none;margin-top:14px;">
+              <div class="kv-list">
+                <div class="kv-row">
+                  <span class="kv-key">Connected Address</span>
+                  <span class="kv-val mono" id="walletAddrVal"></span>
+                </div>
+                <div class="kv-row">
+                  <span class="kv-key">On-Chain Bytecode (<span class="mono">eth_getCode</span>)</span>
+                  <span class="kv-val" id="walletCodeVal"></span>
+                </div>
+                <div class="kv-row">
+                  <span class="kv-key">Execution Strategy</span>
+                  <span class="kv-val" id="walletStrategyVal"></span>
+                </div>
+              </div>
+              <div id="walletModeCallout" class="callout"></div>
+            </div>
+          </div>
+
+          <!-- STEP 3: LAUNCH -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="step-title"><span class="step-num">3</span> Fund &amp; Launch Bounty</h2>
+              <span id="launchModeBadge" class="badge badge-blue">Awaiting draft &amp; wallet</span>
+            </div>
+            <div class="kv-list">
+              <div class="kv-row">
+                <span class="kv-key">Bounty Reward Escrowed in PoidhV3</span>
+                <span class="kv-val mono" id="summaryRewardEth">0.004 ETH</span>
+              </div>
+              <div class="kv-row">
+                <span class="kv-key">Refundable L2/L1 Gas Buffer (swept back to Smart Wallet)</span>
+                <span class="kv-val mono" id="summaryGasBufferEth">0.00025 ETH</span>
+              </div>
+              <div class="kv-row">
+                <span class="kv-key">Total Smart Wallet Transfer</span>
+                <span class="kv-val mono" id="summaryTotalEth">0.00425 ETH</span>
+              </div>
+              <div class="kv-row">
+                <span class="kv-key">Final Owner of Winning PoidhClaimNFT</span>
+                <span class="kv-val mono" id="summaryFinalOwner">Connect smart wallet</span>
+              </div>
+            </div>
+
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;">
+              <button id="launchBountyBtn" class="btn btn-success" type="button" disabled>Fund &amp; Create Bounty</button>
+              <button id="exportSafeBatchBtn" class="btn btn-secondary" type="button" disabled>Download Safe Tx Builder JSON</button>
+            </div>
+
+            <details class="drawer" id="vaultDrawer">
+              <summary>Under the Hood: Non-Custodial Operator Sleeve &amp; AES-256-GCM Vault Backup <span>&#9662;</span></summary>
+              <div class="drawer-body" style="padding-top:12px;">
+                <p style="margin:0 0 10px;font-size:0.84rem;color:var(--text-muted);">
+                  Your browser generates a dedicated, single-purpose Operator EOA encrypted locally with WebCrypto AES-256-GCM (PBKDF2 200k). It never leaves your device, holds zero idle treasury, and automatically sweeps leftover ETH + winning NFTs back to your smart wallet.
+                </p>
+                <div class="kv-list" style="margin-bottom:10px;">
+                  <div class="kv-row">
+                    <span class="kv-key">Operator EOA Address</span>
+                    <span class="kv-val mono" id="operatorAddrVal">Not initialized yet</span>
+                  </div>
+                  <div class="kv-row">
+                    <span class="kv-key">Operator Balance</span>
+                    <span class="kv-val mono" id="operatorBalVal">—</span>
+                  </div>
+                </div>
+                <div class="form-grid-2" style="margin-top:0;">
+                  <div>
+                    <label for="vaultPassInput">Local Vault Passphrase</label>
+                    <input id="vaultPassInput" type="password" placeholder="Enter passphrase to create / unlock" />
+                  </div>
+                  <div style="display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;">
+                    <button id="initVaultBtn" class="btn btn-primary btn-sm" type="button">Create / Unlock Vault</button>
+                    <button id="exportVaultBtn" class="btn btn-secondary btn-sm" type="button" disabled>Backup JSON</button>
+                    <button id="sweepEthBtn" class="btn btn-secondary btn-sm" type="button" disabled>Sweep ETH</button>
+                  </div>
+                </div>
+              </div>
+            </details>
+
+            <div id="createTxLog" class="tx-log" style="display:none;"></div>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: LIVE COMPATIBILITY INSPECTOR -->
+        <aside>
+          <div class="card">
+            <div class="card-header">
+              <h3 style="margin:0;font-size:0.98rem;">How the Compatibility Layer Works</h3>
+              <span class="badge badge-green">0 Contract Changes</span>
+            </div>
+            <div class="flow-steps">
+              <div class="flow-step">
+                <div class="flow-dot">1</div>
+                <div>
+                  <strong>Paste Draft URL</strong><br />
+                  <span style="color:var(--text-muted);">Resolves <span class="mono">poidh.xyz/d/&lt;cid&gt;</span> directly from CORS-enabled IPFS gateways with zero backend.</span>
+                </div>
+              </div>
+              <div class="flow-step">
+                <div class="flow-dot">2</div>
+                <div>
+                  <strong>Automatic Bytecode Detection</strong><br />
+                  <span style="color:var(--text-muted);">Calls <span class="mono">eth_getCode</span>. EIP-7702 (<span class="mono">0xef0100</span>) runs natively; Safe / ERC-4337 activates the client-side Operator Sleeve.</span>
+                </div>
+              </div>
+              <div class="flow-step">
+                <div class="flow-dot">3</div>
+                <div>
+                  <strong>Smart Wallet Funds Exact Escrow</strong><br />
+                  <span style="color:var(--text-muted);">One transfer from your Safe / smart account funds reward + tiny gas buffer. Operator creates the bounty on <span class="mono">PoidhV3</span>.</span>
+                </div>
+              </div>
+              <div class="flow-step">
+                <div class="flow-dot">4</div>
+                <div>
+                  <strong>Confirm Winner &#8594; NFT &amp; ETH Delivered</strong><br />
+                  <span style="color:var(--text-muted);">Accepting a claim pays the winner, transfers <span class="mono">PoidhClaimNFT</span> via callback-free <span class="mono">transferFrom</span> to your smart wallet, and sweeps leftover ETH back.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3 style="margin:0;font-size:0.98rem;">Verified PoidhV3 Contracts</h3>
+              <span class="badge badge-blue" id="activeChainBadge">Base (8453)</span>
+            </div>
+            <div class="kv-list">
+              <div class="kv-row">
+                <span class="kv-key">PoidhV3 Core</span>
+                <span class="kv-val mono" id="poidhCoreAddr">0x5555...1719</span>
+              </div>
+              <div class="kv-row">
+                <span class="kv-key">PoidhClaimNFT</span>
+                <span class="kv-val mono" id="poidhNftAddr">0x27E1...CF6A</span>
+              </div>
+              <div class="kv-row">
+                <span class="kv-key">EOA Guard Selector</span>
+                <span class="kv-val mono" style="color:#fda4af;">0x4b087ad8</span>
+              </div>
+              <div class="kv-row">
+                <span class="kv-key">ERC-721 Receiver Needed?</span>
+                <span class="kv-val" style="color:#6ee7b7;">No (uses transferFrom)</span>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- TAB 2: MANAGE -->
+    <section id="tab-manage" class="tab-panel">
+      <div class="workspace-grid">
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <h2 class="step-title"><span class="step-num">M</span> Inspect &amp; Manage On-Chain Bounty</h2>
+              <span id="manageStatusBadge" class="badge badge-blue">Live RPC Reader</span>
+            </div>
+            <div class="form-grid-3" style="margin-top:0;">
+              <div>
+                <label for="manageChainSelect">Network</label>
+                <select id="manageChainSelect">
+                  <option value="base">Base (8453)</option>
+                  <option value="arbitrum">Arbitrum One (42161)</option>
+                  <option value="mainnet">Ethereum Mainnet (1)</option>
+                </select>
+              </div>
+              <div>
+                <label for="manageBountyIdInput">On-Chain Bounty ID</label>
+                <input id="manageBountyIdInput" type="number" min="0" value="622" />
+              </div>
+              <div style="display:flex;align-items:flex-end;">
+                <button id="loadBountyBtn" class="btn btn-primary" style="width:100%;" type="button">Load On-Chain State</button>
+              </div>
+            </div>
+            <div class="preset-row">
+              <button id="inspect622Btn" class="btn btn-secondary btn-sm" type="button">Inspect Base #622 (POIDH #1608)</button>
+              <button id="inspect620Btn" class="btn btn-secondary btn-sm" type="button">Inspect Base #620 (With Live Claims)</button>
+            </div>
+
+            <div id="managedBountyBox" style="display:none;margin-top:16px;">
+              <div class="kv-list">
+                <div class="kv-row">
+                  <span class="kv-key">Bounty Title</span>
+                  <span class="kv-val" id="mbTitle"></span>
+                </div>
+                <div class="kv-row">
+                  <span class="kv-key">On-Chain Issuer</span>
+                  <span class="kv-val mono" id="mbIssuer"></span>
+                </div>
+                <div class="kv-row">
+                  <span class="kv-key">Escrowed Reward &amp; Type</span>
+                  <span class="kv-val" id="mbAmountType"></span>
+                </div>
+                <div class="kv-row">
+                  <span class="kv-key">Status / Winning NFT Owner</span>
+                  <span class="kv-val mono" id="mbStatus"></span>
+                </div>
+              </div>
+
+              <div id="mbControlBar" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;"></div>
+              <div id="mbClaimsList" style="margin-top:14px;"></div>
+            </div>
+            <div id="manageTxLog" class="tx-log" style="display:none;"></div>
+          </div>
+        </div>
+
+        <aside>
+          <div class="card">
+            <div class="card-header">
+              <h3 style="margin:0;font-size:0.98rem;">Your Local Tracked Bounties</h3>
+              <span class="badge badge-blue" id="trackedCountBadge">0 saved</span>
+            </div>
+            <div id="trackedBountiesList" style="font-size:0.85rem;color:var(--text-muted);">
+              Bounties created through this browser appear here automatically for 1-click management, winner confirmation, and NFT delivery.
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3 style="margin:0;font-size:0.98rem;">Unilateral Recovery Controls</h3>
+              <span class="badge badge-green">Non-Custodial</span>
+            </div>
+            <p style="margin:0 0 10px;font-size:0.83rem;color:var(--text-muted);">
+              Because your Operator Vault is 100% client-side, you can manually deliver any held <span class="mono">PoidhClaimNFT</span> or sweep residual ETH to your smart wallet at any time.
+            </p>
+            <label for="recoveryNftIdInput">PoidhClaimNFT Token ID</label>
+            <div class="input-row">
+              <input id="recoveryNftIdInput" type="number" min="1" placeholder="e.g. 5439" />
+              <button id="recoveryNftBtn" class="btn btn-secondary btn-sm" type="button">Deliver NFT</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- TAB 3: ARCHITECTURE & PROOF -->
+    <section id="tab-architecture" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="step-title"><span class="step-num">A</span> Verified Base Mainnet Fork E2E Lifecycle Proof</h2>
+          <span class="badge badge-green" id="proofStatusBadge">ALL ASSERTIONS PASSED</span>
+        </div>
+        <p style="margin:0 0 12px;font-size:0.9rem;color:var(--text-muted);">
+          Reproducible Hardhat test (<span class="mono">npx hardhat run tests/e2e_base_fork.js</span>) executed against the <strong>actual deployed Base Mainnet</strong> <span class="mono">PoidhV3</span> and <span class="mono">PoidhClaimNFT</span> bytecode using a real smart contract wallet (<span class="mono">MinimalSmartWallet</span>, intentionally without <span class="mono">IERC721Receiver</span>) and the real IPFS draft from bounty #1608.
+        </p>
+        <div id="e2eProofContainer"></div>
+      </div>
+
+      <div class="workspace-grid">
+        <div class="card">
+          <h3 style="margin-top:0;">On-Chain Root Cause (Bytecode Audit)</h3>
+          <p style="font-size:0.88rem;color:var(--text-muted);">
+            Direct disassembly of Base <span class="mono">PoidhV3</span> (<span class="mono">0x5555Fa783936C260f77385b4E153B9725feF1719</span>, 19,683 bytes) confirms:
+          </p>
+          <ul style="font-size:0.87rem;color:var(--text-muted);padding-left:20px;">
+            <li>Exactly <strong>2</strong> <span class="mono">ORIGIN</span> (<span class="mono">0x32</span>) opcodes (<span class="mono">pc=0x1d96</span> and <span class="mono">pc=0x340a</span>) enforcing <span class="mono">msg.sender == tx.origin</span> in <span class="mono">createSoloBounty</span> and <span class="mono">createOpenBounty</span>, reverting with <span class="mono">0x4b087ad8</span> (<span class="mono">ContractsCannotCreateBounties()</span>).</li>
+            <li>Zero <span class="mono">extcodesize(caller) == 0</span> checks — meaning <strong>EIP-7702 delegated smart accounts</strong> pass natively without any intermediary!</li>
+            <li><span class="mono">PoidhClaimNFT</span> uses callback-free <span class="mono">transferFrom</span> (not <span class="mono">safeTransferFrom</span>), so Safe and ERC-4337 wallets receive winning NFTs safely even without <span class="mono">IERC721Receiver</span>.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0;">Security Assumptions &amp; Tradeoffs</h3>
+          <ul style="font-size:0.87rem;color:var(--text-muted);padding-left:20px;">
+            <li><strong>Non-custodial:</strong> Zero backend servers, zero relayers, zero API keys. Operator key is generated client-side and encrypted with WebCrypto AES-256-GCM (PBKDF2-SHA256, 200k iterations).</li>
+            <li><strong>Minimal exposure:</strong> The Operator EOA is funded strictly with the single bounty reward + tiny refundable gas buffer (~0.00025 ETH on Base/Arbitrum), then swept back to the smart wallet immediately upon resolution or cancellation.</li>
+            <li><strong>Multisig tradeoff:</strong> For a multi-signer Safe, funding requires full Safe threshold approval, while the browser operator key acts as a single-key execution delegate for bounty creation/acceptance. Export the encrypted vault JSON backup so you never lose operator control if browser storage is cleared.</li>
+            <li><strong>EIP-7702 zero-intermediary path:</strong> Users on EIP-7702 delegated smart accounts bypass the operator sleeve completely.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container footer">
+    <div>
+      Built for <a href="https://poidh.xyz/base/bounty/1608" target="_blank" rel="noopener">POIDH Base Bounty #1608</a> &middot;
+      <a href="https://github.com/vireo2/poidh-smart-wallet" target="_blank" rel="noopener">Open Source (MIT)</a> &middot;
+      <a href="https://docs.poidh.xyz" target="_blank" rel="noopener">poidh Docs</a>
+    </div>
+    <div>Zero backend &middot; Non-custodial &middot; Unmodified PoidhV3</div>
+  </footer>
+
+  <script src="vendor/ethers.umd.min.js"></script>
+  <script src="poidh-smart-wallet.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
